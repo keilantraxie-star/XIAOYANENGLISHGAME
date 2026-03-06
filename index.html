@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>考研单词生存挑战</title>
+  <style>
+    :root{
+      --bg1:#081122;
+      --bg2:#151a3f;
+      --bg3:#271a55;
+      --glass:rgba(255,255,255,.09);
+      --glass-strong:rgba(255,255,255,.14);
+      --line:rgba(255,255,255,.12);
+      --text:#f8fbff;
+      --muted:#b9c2d4;
+      --cyan:#67e8f9;
+      --blue:#60a5fa;
+      --violet:#a78bfa;
+      --pink:#f472b6;
+      --green:#4ade80;
+      --red:#fb7185;
+      --yellow:#facc15;
+      --shadow:0 18px 60px rgba(0,0,0,.28);
+      --radius:24px;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--text)}
+    body{
+      background:
+        radial-gradient(900px 500px at 0% 0%, rgba(96,165,250,.18), transparent 40%),
+        radial-gradient(900px 500px at 100% 0%, rgba(167,139,250,.18), transparent 40%),
+        radial-gradient(800px 500px at 50% 100%, rgba(244,114,182,.12), transparent 35%),
+        linear-gradient(135deg,var(--bg1),var(--bg2) 45%,var(--bg3));
+      display:flex;justify-content:center;
+    }
+    .app{width:min(860px,100%);padding:18px 14px 34px}
+    .shell{
+      background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));
+      border:1px solid var(--line);
+      border-radius:32px;
+      box-shadow:var(--shadow);
+      backdrop-filter: blur(18px);
+      overflow:hidden;
+    }
+    .topbar{
+      padding:18px 18px 8px;
+      display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;
+    }
+    .badge{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:8px 12px;border-radius:999px;
+      background:rgba(103,232,249,.12);
+      border:1px solid rgba(103,232,249,.18);
+      color:#d9fbff;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+    }
+    .title{font-size:clamp(28px,7vw,40px);font-weight:900;line-height:1.05;margin:12px 0 10px}
+    .subtitle{color:var(--muted);font-size:15px;line-height:1.7;max-width:560px}
+    .sound{
+      border:none;cursor:pointer;color:#fff;background:var(--glass);
+      border:1px solid var(--line);padding:12px 14px;border-radius:16px;font-weight:800
+    }
+    .content{padding:16px}
+    .grid{display:grid;gap:14px}
+    .hero-stats{grid-template-columns:repeat(3,1fr)}
+    .card{
+      background:var(--glass);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+    }
+    .stat{padding:16px}
+    .stat .k{font-size:12px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+    .stat .v{margin-top:8px;font-size:28px;font-weight:900}
+    .panel{padding:16px}
+    .modes{grid-template-columns:repeat(3,1fr)}
+    .mode-btn{
+      position:relative;overflow:hidden;
+      border:none;cursor:pointer;text-align:left;width:100%;
+      color:#fff;border-radius:24px;padding:18px;
+      background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.06));
+      border:1px solid var(--line);
+      transition:transform .16s ease, border-color .16s ease, background .16s ease;
+    }
+    .mode-btn:active{transform:scale(.985)}
+    .mode-btn:hover{transform:translateY(-2px);border-color:rgba(103,232,249,.32)}
+    .mode-icon{font-size:32px}
+    .mode-title{margin-top:10px;font-size:22px;font-weight:900}
+    .mode-desc{margin-top:6px;color:var(--muted);font-size:14px;line-height:1.65}
+    .pill{
+      display:inline-flex;align-items:center;gap:8px;margin-top:16px;
+      padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.07);font-size:12px;font-weight:800;letter-spacing:.12em
+    }
+    .list .item{
+      display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.08)
+    }
+    .list .item:last-child{border-bottom:none}
+    .list .icon{font-size:24px;line-height:1}
+    .list .hd{font-weight:800;font-size:16px}
+    .list .bd{color:var(--muted);font-size:14px;line-height:1.7;margin-top:4px}
+    .screen{display:none}
+    .screen.active{display:block}
+    .game-grid{display:grid;gap:14px;grid-template-columns:1.12fr .88fr}
+    .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    .hud .mini{
+      background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:18px;padding:12px
+    }
+    .mini .k{font-size:11px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+    .mini .v{margin-top:6px;font-size:24px;font-weight:900}
+    .question-card{padding:16px}
+    .qtype{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:rgba(96,165,250,.14);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+    .question-shell{
+      margin-top:14px;border-radius:26px;padding:18px;
+      background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.04));
+      border:1px solid var(--line);
+      text-align:center
+    }
+    .word-big{font-size:clamp(30px,8vw,54px);font-weight:900;letter-spacing:.02em}
+    .meaning-big{font-size:24px;font-weight:800;color:#ddf6ff;margin-top:12px}
+    .subline{margin-top:10px;color:var(--muted);font-size:14px}
+    .actions{margin-top:14px;display:grid;gap:12px}
+    input[type=text]{
+      width:100%;padding:16px 18px;border-radius:18px;border:1px solid var(--line);
+      background:rgba(3,7,18,.38);color:#fff;outline:none;font-size:18px
+    }
+    input[type=text]::placeholder{color:#7e8ba4}
+    .btn{
+      border:none;cursor:pointer;border-radius:18px;padding:15px 16px;
+      font-size:16px;font-weight:900;color:#fff;
+      background:rgba(255,255,255,.08);border:1px solid var(--line)
+    }
+    .btn.primary{background:linear-gradient(135deg,var(--blue),var(--violet))}
+    .btn.green{background:linear-gradient(135deg,#22c55e,#10b981)}
+    .btn.red{background:linear-gradient(135deg,#fb7185,#f43f5e)}
+    .btn.cyan{background:linear-gradient(135deg,#06b6d4,#3b82f6)}
+    .btn.ghost{background:rgba(255,255,255,.07)}
+    .btn-row{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+    .options{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+    .option-btn{text-align:left}
+    .feedback{
+      margin-top:14px;padding:14px 16px;border-radius:18px;font-weight:800;font-size:15px
+    }
+    .feedback.ok{background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.24);color:#d8ffe5}
+    .feedback.bad{background:rgba(251,113,133,.12);border:1px solid rgba(251,113,133,.24);color:#ffe1e7}
+    .sidebar .section{padding:16px}
+    .review-list{max-height:320px;overflow:auto;padding-right:4px}
+    .review-item{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+    .review-item:last-child{border-bottom:none}
+    .share-box{
+      margin-top:16px;padding:16px;border-radius:20px;background:linear-gradient(135deg,rgba(6,182,212,.12),rgba(99,102,241,.12));border:1px solid rgba(103,232,249,.16)
+    }
+    .share-text{color:#e7eefb;line-height:1.8;font-size:14px}
+    .footer-space{height:6px}
+    @media (max-width: 760px){
+      .app{padding:10px 10px 22px}
+      .shell{border-radius:26px}
+      .topbar{padding:14px 14px 6px}
+      .content{padding:12px}
+      .hero-stats,.modes,.game-grid,.hud,.options,.btn-row{grid-template-columns:1fr}
+      .title{font-size:30px}
+      .word-big{font-size:38px}
+      .meaning-big{font-size:22px}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="shell">
+      <div class="topbar">
+        <div>
+          <div class="badge">考研词汇 × 朋友挑战</div>
+          <div class="title">考研单词生存挑战</div>
+          <div class="subtitle">3分钟一局。听音拼写、极速判断、单词炸弹三种玩法，手机打开也顺手，输赢都适合发给朋友。</div>
+        </div>
+        <button class="sound" id="soundBtn">🔊 语音开启</button>
+      </div>
+
+      <div class="content">
+        <section id="home" class="screen active">
+          <div class="grid hero-stats">
+            <div class="card stat"><div class="k">玩法数量</div><div class="v">3种</div></div>
+            <div class="card stat"><div class="k">局时长</div><div class="v">3分钟</div></div>
+            <div class="card stat"><div class="k">词汇难度</div><div class="v">高频+中频</div></div>
+            
+          </div>
+
+          <div class="grid" style="grid-template-columns:1.08fr .92fr; margin-top:14px" id="homeGrid">
+            <div class="card panel">
+              <div style="font-size:12px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase;font-weight:800">开始模式</div>
+              <div style="margin-top:8px;font-size:28px;font-weight:900">选一个入口，直接开局</div>
+
+              <div class="grid modes" style="margin-top:16px">
+                <button class="mode-btn" data-mode="spelling">
+                  <div class="mode-icon">🎧</div>
+                  <div class="mode-title">听音拼写</div>
+                  <div class="mode-desc">听发音，快速默写。最接近真正记单词的爽感。</div>
+                  <div class="pill">点击开局</div>
+                </button>
+                <button class="mode-btn" data-mode="judge">
+                  <div class="mode-icon">⚡</div>
+                  <div class="mode-title">极速判断</div>
+                  <div class="mode-desc">单词和释义对不对？快速点，对局节奏最快。</div>
+                  <div class="pill">节奏最强</div>
+                </button>
+                <button class="mode-btn" data-mode="bomb">
+                  <div class="mode-icon">💣</div>
+                  <div class="mode-title">单词炸弹</div>
+                  <div class="mode-desc">倒计时里拆弹，选出正确释义，最像小游戏。</div>
+                  <div class="pill">压力最大</div>
+                </button>
+              </div>
+            </div>
+
+            <div class="card panel">
+              <div style="font-size:12px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase;font-weight:800">玩法亮点</div>
+              <div style="margin-top:8px;font-size:28px;font-weight:900">不是背单词，是生存挑战</div>
+              <div class="list" style="margin-top:12px">
+                <div class="item">
+                  <div class="icon">🔥</div>
+                  <div><div class="hd">连击加分</div><div class="bd">越稳越高分，成绩页更适合拿去挑战朋友。</div></div>
+                </div>
+                <div class="item">
+                  <div class="icon">📱</div>
+                  <div><div class="hd">手机直接玩</div><div class="bd">大按钮、强对比、适合触屏，朋友点开就能上手。</div></div>
+                </div>
+                <div class="item">
+                  <div class="icon">🎯</div>
+                  <div><div class="hd">考研词汇核心感</div><div class="bd">以考研高频+中频词为主，不做得太像学习软件。</div></div>
+                </div>
+                <div class="item">
+                  <div class="icon">📣</div>
+                  <div><div class="hd">结算可分享</div><div class="bd">结束直接复制挑战文案，丢给朋友继续玩。</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="game" class="screen">
+          <div class="game-grid">
+            <div class="card question-card">
+              <div class="hud">
+                <div class="mini"><div class="k">模式</div><div class="v" id="modeText">--</div></div>
+                <div class="mini"><div class="k">总倒计时</div><div class="v" id="timeText">180s</div></div>
+                <div class="mini"><div class="k">分数</div><div class="v" id="scoreText">0</div></div>
+                <div class="mini"><div class="k">连击</div><div class="v" id="streakText">0</div></div>
+              </div>
+
+              <div style="margin-top:14px" class="qtype" id="qtype">🎧 听音拼写</div>
+
+              <div class="question-shell">
+                <div class="word-big" id="wordText">abandon</div>
+                <div class="meaning-big" id="meaningText">放弃；抛弃</div>
+                <div class="subline" id="hintText">听发音，把单词拼出来</div>
+              </div>
+
+              <div class="actions" id="actions"></div>
+              <div id="feedbackWrap"></div>
+            </div>
+
+            <div class="grid sidebar">
+              <div class="card section">
+                <div style="font-size:12px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase;font-weight:800">实时战绩</div>
+                <div class="grid" style="grid-template-columns:1fr 1fr; margin-top:12px">
+                  <div class="mini"><div class="k">正确</div><div class="v" id="correctText">0</div></div>
+                  <div class="mini"><div class="k">错误</div><div class="v" id="wrongText">0</div></div>
+                  <div class="mini"><div class="k">最佳连击</div><div class="v" id="bestText">0</div></div>
+                  <div class="mini"><div class="k">正确率</div><div class="v" id="accText">0%</div></div>
+                </div>
+              </div>
+
+              <div class="card section">
+                <div style="font-size:12px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase;font-weight:800">错题复盘</div>
+                <div class="review-list" id="reviewList" style="margin-top:12px;color:var(--muted)">当前还没有错题，继续保持。</div>
+              </div>
+
+              <button class="btn ghost" id="backHomeBtn">返回首页换模式</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="result" class="screen">
+          <div class="grid" style="grid-template-columns:1.06fr .94fr" id="resultGrid">
+            <div class="card panel">
+              <div class="badge" style="background:rgba(250,204,21,.10);border-color:rgba(250,204,21,.18);color:#fff1a8">结算完成</div>
+              <div style="margin-top:14px;font-size:34px;font-weight:900">这一局，你活下来了</div>
+              <div style="margin-top:10px;color:var(--muted);line-height:1.8" id="summaryText"></div>
+
+              <div class="grid" style="grid-template-columns:1fr 1fr; margin-top:16px" id="resultStats">
+                <div class="mini"><div class="k">等级称号</div><div class="v" id="rankText">青铜背词人</div></div>
+                <div class="mini"><div class="k">最长连击</div><div class="v" id="resultBestText">0</div></div>
+                <div class="mini"><div class="k">错误题数</div><div class="v" id="resultWrongText">0</div></div>
+                <div class="mini"><div class="k">挑战模式</div><div class="v" id="resultModeText">听音拼写</div></div>
+              </div>
+
+              <div class="share-box">
+                <div style="font-size:12px;color:#cffafe;letter-spacing:.16em;text-transform:uppercase;font-weight:800">分享挑战文案</div>
+                <div class="share-text" style="margin-top:10px" id="shareText"></div>
+                <div class="btn-row" style="margin-top:14px">
+                  <button class="btn primary" id="copyBtn">复制文案发朋友</button>
+                  <button class="btn ghost" id="restartBtn">同模式再来一局</button>
+                </div>
+                <button class="btn ghost" id="resultHomeBtn" style="margin-top:12px;width:100%">回首页换玩法</button>
+              </div>
+            </div>
+
+            <div class="card panel">
+              <div style="font-size:12px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase;font-weight:800">错题复盘</div>
+              <div id="resultReviewList" class="review-list" style="margin-top:12px;color:var(--muted)">这局没有错题，手感很好。</div>
+            </div>
+          </div>
+        </section>
+
+        <div class="footer-space"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const WORDS = [
+  { word: "abandon", meaning: "放弃；抛弃", distractors: ["维持；保持", "获得；赢得", "改善；提升"] },
+  { word: "maintain", meaning: "维持；保持", distractors: ["放弃；抛弃", "假装；伪装", "移除；清除"] },
+  { word: "derive", meaning: "获得；推导出", distractors: ["破坏；毁掉", "扩展；扩大", "减少；缩减"] },
+  { word: "sustain", meaning: "维持；支撑", distractors: ["反对；拒绝", "离开；出发", "隐藏；遮盖"] },
+  { word: "subtle", meaning: "细微的；微妙的", distractors: ["表面的；肤浅的", "猛烈的；剧烈的", "准确的；精确的"] },
+  { word: "compel", meaning: "迫使", distractors: ["允许；许可", "邀请；欢迎", "赞扬；称赞"] },
+  { word: "conceal", meaning: "隐藏；隐瞒", distractors: ["承认；认可", "扩散；传播", "比较；对照"] },
+  { word: "modify", meaning: "修改；更改", distractors: ["观察；监测", "讨论；辩论", "拖延；延误"] },
+  { word: "inevitable", meaning: "不可避免的", distractors: ["难以理解的", "令人愉快的", "十分罕见的"] },
+  { word: "allocate", meaning: "分配", distractors: ["拒绝；驳回", "合并；联合", "消耗；用尽"] },
+  { word: "adopt", meaning: "采取；采纳", distractors: ["适应；适合", "拒绝；抵制", "分析；拆解"] },
+  { word: "adapt", meaning: "适应；改编", distractors: ["采纳；采用", "积累；堆积", "估计；预测"] },
+  { word: "decline", meaning: "下降；拒绝", distractors: ["宣称；声称", "维持；保持", "吸引；引起"] },
+  { word: "generate", meaning: "产生；引起", distractors: ["忽视；忽略", "分发；配送", "拆除；拆毁"] },
+  { word: "justify", meaning: "证明…有理", distractors: ["简化；使简易", "观察；注视", "扩大；延伸"] },
+  { word: "impose", meaning: "强加；征收", distractors: ["取消；废除", "支持；拥护", "运输；运送"] },
+  { word: "retain", meaning: "保留；保持", distractors: ["释放；放出", "揭示；揭露", "警告；提醒"] },
+  { word: "eliminate", meaning: "消除；淘汰", distractors: ["发现；查明", "赞成；同意", "配合；合作"] },
+  { word: "constrain", meaning: "限制；约束", distractors: ["鼓励；激励", "复制；仿制", "修理；修补"] },
+  { word: "accumulate", meaning: "积累；堆积", distractors: ["分离；分开", "适应；适合", "比较；对照"] },
+  { word: "ambiguous", meaning: "模棱两可的", distractors: ["明确的；清晰的", "稳定的；牢固的", "激烈的；强烈的"] },
+  { word: "coherent", meaning: "连贯的；一致的", distractors: ["随意的；任意的", "稀缺的；不足的", "短暂的；瞬时的"] },
+  { word: "conventional", meaning: "传统的；常规的", distractors: ["革命性的；颠覆的", "困难的；艰苦的", "具体的；明确的"] },
+  { word: "controversy", meaning: "争议；争论", distractors: ["援助；支持", "证据；根据", "利润；收益"] },
+  { word: "diminish", meaning: "减少；缩小", distractors: ["扩大；增强", "隐藏；遮蔽", "模仿；效仿"] },
+  { word: "discrete", meaning: "分离的；不连续的", distractors: ["谨慎的；慎重的", "明显的；显著的", "直接的；率直的"] },
+  { word: "economical", meaning: "节俭的；经济的", distractors: ["经济学的", "巨大的；庞大的", "高效的；迅速的"] },
+  { word: "economic", meaning: "经济的；经济学的", distractors: ["节俭的；省钱的", "稀有的；罕见的", "可行的；可实施的"] },
+  { word: "exaggerate", meaning: "夸大", distractors: ["证实；证明", "改善；提升", "拆分；分开"] },
+  { word: "feasible", meaning: "可行的", distractors: ["灵活的；柔韧的", "脆弱的；易碎的", "明显的；显著的"] }
+];
+
+const MODE_META = {
+  spelling: { icon:"🎧", title:"听音拼写", hint:"听发音，把单词拼出来" },
+  judge: { icon:"⚡", title:"极速判断", hint:"判断单词和释义是否匹配" },
+  bomb: { icon:"💣", title:"单词炸弹", hint:"在炸弹归零前选出正确释义" },
+};
+
+const $ = (id)=>document.getElementById(id);
+const home = $("home"), game = $("game"), result = $("result");
+const actions = $("actions"), feedbackWrap = $("feedbackWrap");
+let soundOn = true;
+let mode = "spelling";
+let queue = [];
+let idx = 0;
+let totalTime = 180;
+let bombTime = 7;
+let score = 0, streak = 0, best = 0, correct = 0, wrong = 0;
+let judgeTruth = true, judgeShownMeaning = "";
+let timer = null, bombTimer = null;
+let review = [];
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function pickQueue(pickedMode){
+  return shuffle(WORDS).map(item=>{
+    if(pickedMode === "judge"){
+      const truth = Math.random() > 0.35;
+      if(truth) return {...item, shownMeaning:item.meaning, truth:true};
+      const other = shuffle(WORDS.filter(x=>x.word !== item.word))[0];
+      return {...item, shownMeaning:other.meaning, truth:false};
+    }
+    if(pickedMode === "bomb"){
+      return {...item, options: shuffle([item.meaning, ...item.distractors]).slice(0,4)};
+    }
+    return item;
+  });
+}
+
+function screenTo(name){
+  [home,game,result].forEach(el=>el.classList.remove("active"));
+  ({home,game,result})[name].classList.add("active");
+}
+
+function speak(text){
+  if(!soundOn || !window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  u.rate = 0.9;
+  window.speechSynthesis.speak(u);
+}
+
+function setFeedback(ok, text){
+  feedbackWrap.innerHTML = `<div class="feedback ${ok ? "ok":"bad"}">${text}</div>`;
+}
+
+function clearFeedback(){ feedbackWrap.innerHTML = ""; }
+
+function updateHud(){
+  $("modeText").textContent = MODE_META[mode].title;
+  $("timeText").textContent = `${totalTime}s`;
+  $("scoreText").textContent = score;
+  $("streakText").textContent = streak;
+  $("correctText").textContent = correct;
+  $("wrongText").textContent = wrong;
+  $("bestText").textContent = best;
+  const acc = correct + wrong ? Math.round(correct/(correct+wrong)*100) : 0;
+  $("accText").textContent = `${acc}%`;
+}
+
+function updateReview(){
+  if(review.length === 0){
+    $("reviewList").innerHTML = "当前还没有错题，继续保持。";
+    return;
+  }
+  $("reviewList").innerHTML = review.slice().reverse().map(item=>`
+    <div class="review-item">
+      <div style="font-weight:900;font-size:18px;color:#fff">${item.word}</div>
+      <div style="margin-top:4px;color:#dbe7ff;font-size:14px">正确释义：${item.meaning}</div>
+      <div style="margin-top:3px;color:#fecdd3;font-size:14px">你的答案：${item.yourAnswer}</div>
+    </div>
+  `).join("");
+}
+
+function currentItem(){ return queue[idx % queue.length]; }
+
+function registerCorrect(){
+  score += 10 + Math.min(streak,5)*2;
+  correct += 1;
+  streak += 1;
+  best = Math.max(best, streak);
+  updateHud();
+}
+
+function registerWrong(yourAnswer){
+  const item = currentItem();
+  wrong += 1;
+  streak = 0;
+  review.push({word:item.word, meaning:item.meaning, yourAnswer});
+  updateHud();
+  updateReview();
+}
+
+function nextQuestion(){
+  clearFeedback();
+  const item = currentItem();
+  $("qtype").textContent = `${MODE_META[mode].icon} ${MODE_META[mode].title}`;
+  $("wordText").textContent = item.word;
+  $("meaningText").textContent = mode === "spelling" ? item.meaning : "";
+  $("hintText").textContent = MODE_META[mode].hint;
+  actions.innerHTML = "";
+
+  if(mode === "spelling"){
+    $("meaningText").textContent = item.meaning;
+    $("hintText").textContent = "先听再拼，可以重复播放";
+    const input = document.createElement("input");
+    input.type = "text";
+    input.placeholder = "输入你听到的单词";
+    const row = document.createElement("div");
+    row.className = "btn-row";
+    const playBtn = document.createElement("button");
+    playBtn.className = "btn cyan";
+    playBtn.textContent = "🔊 播放发音";
+    playBtn.onclick = ()=>speak(item.word);
+
+    const submitBtn = document.createElement("button");
+    submitBtn.className = "btn primary";
+    submitBtn.textContent = "提交";
+    const submit = ()=>{
+      if(!input.value.trim()) return;
+      if(input.value.trim().toLowerCase() === item.word.toLowerCase()){
+        registerCorrect();
+        setFeedback(true, `拼写正确：${item.word} = ${item.meaning}`);
+      }else{
+        registerWrong(input.value.trim());
+        setFeedback(false, `答错了：${item.word} = ${item.meaning}`);
+      }
+      idx += 1;
+      setTimeout(nextQuestion, 700);
+    };
+    input.addEventListener("keydown", e=>{ if(e.key === "Enter") submit(); });
+    submitBtn.onclick = submit;
+    actions.appendChild(input);
+    row.appendChild(playBtn);
+    row.appendChild(submitBtn);
+    actions.appendChild(row);
+    setTimeout(()=>{ input.focus(); speak(item.word); }, 120);
+  }
+
+  if(mode === "judge"){
+    judgeTruth = item.truth;
+    judgeShownMeaning = item.shownMeaning;
+    $("meaningText").textContent = judgeShownMeaning;
+    $("hintText").textContent = "对还是错？别犹豫";
+    const row = document.createElement("div");
+    row.className = "btn-row";
+    const okBtn = document.createElement("button");
+    okBtn.className = "btn green";
+    okBtn.textContent = "✔ 正确";
+    okBtn.onclick = ()=>{
+      if(judgeTruth){
+        registerCorrect(); setFeedback(true, `判断正确：${item.word} = ${item.meaning}`);
+      }else{
+        registerWrong("判断为正确"); setFeedback(false, `答错了：${item.word} = ${item.meaning}`);
+      }
+      idx += 1; setTimeout(nextQuestion, 650);
+    };
+    const badBtn = document.createElement("button");
+    badBtn.className = "btn red";
+    badBtn.textContent = "✖ 错误";
+    badBtn.onclick = ()=>{
+      if(!judgeTruth){
+        registerCorrect(); setFeedback(true, `判断正确：${item.word} = ${item.meaning}`);
+      }else{
+        registerWrong("判断为错误"); setFeedback(false, `答错了：${item.word} = ${item.meaning}`);
+      }
+      idx += 1; setTimeout(nextQuestion, 650);
+    };
+    row.appendChild(okBtn); row.appendChild(badBtn);
+    actions.appendChild(row);
+  }
+
+  if(mode === "bomb"){
+    $("meaningText").textContent = "拆掉它";
+    $("hintText").textContent = `当前题剩余 ${bombTime}s`;
+    item.options.forEach(option=>{
+      const b = document.createElement("button");
+      b.className = "btn ghost option-btn";
+      b.textContent = option;
+      b.onclick = ()=>{
+        clearTimeout(bombTimer);
+        if(option === item.meaning){
+          registerCorrect(); setFeedback(true, `成功拆弹：${item.word} = ${item.meaning}`);
+        }else{
+          registerWrong(option); setFeedback(false, `爆炸了：${item.word} = ${item.meaning}`);
+        }
+        idx += 1; setTimeout(nextQuestion, 650);
+      };
+      actions.appendChild(b);
+    });
+    startBombCountdown();
+  }
+}
+
+function startBombCountdown(){
+  clearTimeout(bombTimer);
+  let t = 7;
+  $("hintText").textContent = `当前题剩余 ${t}s`;
+  const tick = ()=>{
+    const item = currentItem();
+    t -= 1;
+    $("hintText").textContent = `当前题剩余 ${t}s`;
+    if(t <= 0){
+      registerWrong("超时");
+      setFeedback(false, `爆炸了：${item.word} = ${item.meaning}`);
+      idx += 1;
+      setTimeout(nextQuestion, 650);
+      return;
+    }
+    bombTimer = setTimeout(tick, 1000);
+  };
+  bombTimer = setTimeout(tick, 1000);
+}
+
+function getRank(){
+  if(score >= 320) return "单词王者";
+  if(score >= 240) return "黄金背词人";
+  if(score >= 160) return "白银背词人";
+  return "青铜背词人";
+}
+
+function startGame(pickedMode){
+  mode = pickedMode;
+  queue = pickQueue(mode);
+  idx = 0;
+  totalTime = 180;
+  score = 0; streak = 0; best = 0; correct = 0; wrong = 0;
+  review = [];
+  updateHud(); updateReview();
+  screenTo("game");
+  nextQuestion();
+  clearInterval(timer);
+  timer = setInterval(()=>{
+    totalTime -= 1;
+    updateHud();
+    if(totalTime <= 0){
+      endGame();
+    }
+  }, 1000);
+}
+
+function endGame(){
+  clearInterval(timer);
+  clearTimeout(bombTimer);
+  const acc = correct + wrong ? Math.round(correct/(correct+wrong)*100) : 0;
+  $("summaryText").innerHTML = `你在 <b style="color:#fff">${MODE_META[mode].title}</b> 中拿到 <b style="color:#fff">${score}</b> 分，答对 <b style="color:#fff">${correct}</b> 题，正确率 <b style="color:#fff">${acc}%</b>。`;
+  $("rankText").textContent = getRank();
+  $("resultBestText").textContent = best;
+  $("resultWrongText").textContent = wrong;
+  $("resultModeText").textContent = MODE_META[mode].title;
+  const shareText = `我在《考研单词生存挑战》里拿到 ${score} 分，答对 ${correct} 题，正确率 ${acc}%，最长连击 ${best}。你能超过我吗？`;
+  $("shareText").textContent = shareText;
+  $("resultReviewList").innerHTML = review.length ? review.slice().reverse().map(item=>`
+    <div class="review-item">
+      <div style="font-weight:900;font-size:18px;color:#fff">${item.word}</div>
+      <div style="margin-top:4px;color:#dbe7ff;font-size:14px">正确释义：${item.meaning}</div>
+      <div style="margin-top:3px;color:#fecdd3;font-size:14px">你的答案：${item.yourAnswer}</div>
+    </div>
+  `).join("") : "这局没有错题，手感很好。";
+  screenTo("result");
+}
+
+document.querySelectorAll(".mode-btn").forEach(btn=>{
+  btn.addEventListener("click", ()=>startGame(btn.dataset.mode));
+});
+
+$("soundBtn").addEventListener("click", ()=>{
+  soundOn = !soundOn;
+  $("soundBtn").textContent = soundOn ? "🔊 语音开启" : "🔇 语音关闭";
+});
+
+$("backHomeBtn").addEventListener("click", ()=>{
+  clearInterval(timer);
+  clearTimeout(bombTimer);
+  screenTo("home");
+});
+
+$("resultHomeBtn").addEventListener("click", ()=>screenTo("home"));
+$("restartBtn").addEventListener("click", ()=>startGame(mode));
+$("copyBtn").addEventListener("click", async ()=>{
+  try{
+    await navigator.clipboard.writeText($("shareText").textContent);
+    alert("挑战文案已复制，发给朋友吧。");
+  }catch(e){
+    alert($("shareText").textContent);
+  }
+});
+
+function makeResponsiveLayout(){
+  const isNarrow = window.innerWidth <= 760;
+  $("homeGrid").style.gridTemplateColumns = isNarrow ? "1fr" : "1.08fr .92fr";
+  $("resultGrid").style.gridTemplateColumns = isNarrow ? "1fr" : "1.06fr .94fr";
+  $("resultStats").style.gridTemplateColumns = isNarrow ? "1fr" : "1fr 1fr";
+}
+window.addEventListener("resize", makeResponsiveLayout);
+makeResponsiveLayout();
+</script>
+</body>
+</html>
